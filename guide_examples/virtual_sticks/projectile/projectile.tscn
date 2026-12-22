@@ -1,11 +1,11 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3 uid="uid://cvfe1wj1qsclk"]
 
-[ext_resource type="Script" path="res://guide_examples/virtual_sticks/projectile/projectile.gd" id="1_script"]
-[ext_resource type="Texture2D" path="res://guide_examples/virtual_sticks/projectile/laser.svg" id="2_tex"]
+[ext_resource type="Script" uid="uid://cbxlaqfj7ehqf" path="res://guide_examples/virtual_sticks/projectile/projectile.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://d2u5t2aypf0u" path="res://guide_examples/virtual_sticks/projectile/laser.svg" id="2_tex"]
 
-[node name="Projectile" type="Node2D"]
+[node name="Projectile" type="Node2D" unique_id=1708667363]
 script = ExtResource("1_script")
 
-[node name="Laser" type="Sprite2D" parent="."]
+[node name="Laser" type="Sprite2D" parent="." unique_id=1716411821]
 texture = ExtResource("2_tex")
 centered = false

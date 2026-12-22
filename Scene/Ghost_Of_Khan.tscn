@@ -2,26 +2,22 @@
 
 [ext_resource type="PackedScene" uid="uid://odd7vol2j6wq" path="res://Prefabs/Rai/rai.tscn" id="1_6ootx"]
 [ext_resource type="Script" uid="uid://bflxegr0hc6oq" path="res://Script/GhostOfKhanStart.gd" id="1_lbhm0"]
+[ext_resource type="Script" uid="uid://bavd6dhhy4if6" path="res://Script/healthbar.gd" id="2_e34uv"]
+[ext_resource type="Script" uid="uid://88h37xrqrreb" path="res://Script/HUD.gd" id="2_qsdx8"]
 [ext_resource type="Texture2D" uid="uid://bgmr0aus85jl8" path="res://images/Spritesheets/Background/2151891391.jpg" id="2_vkxmr"]
 [ext_resource type="Script" uid="uid://ck53533rhjfox" path="res://Script/arrow_node.gd" id="4_y7qrv"]
-[ext_resource type="Script" uid="uid://cejyausqc7r0c" path="res://Script/GhostOfKhanBounce.gd" id="5_aghwi"]
 [ext_resource type="PackedScene" uid="uid://1ume7pe6dssh" path="res://Prefabs/Ghost_Of_Khan/ghost_of_khan.tscn" id="5_pvrid"]
 [ext_resource type="PackedScene" uid="uid://dl18gjlvl0of2" path="res://Prefabs/arrow.tscn" id="6_q3fs2"]
 [ext_resource type="Texture2D" uid="uid://bi3bsphv814km" path="res://images/Spritesheets/Background/T1343_f_1.jpg" id="7_3b470"]
 [ext_resource type="AudioStream" uid="uid://bjuxf3gt1jamx" path="res://Audio/Music/Batzorig Vaanchig - Chinggis Khaanii Magtaal   Slowed + Reverb (1).mp3" id="8_y7qrv"]
 [ext_resource type="Texture2D" uid="uid://mayixtxednoo" path="res://images/Spritesheets/Background/bolatbek-gabiden-dsL_tvf1Z-E-unsplash.jpg" id="9_q3fs2"]
 
-[sub_resource type="Theme" id="Theme_nuk6u"]
-default_font_size = 20
-
-[sub_resource type="PlaceholderTexture2D" id="PlaceholderTexture2D_3b470"]
-
 [sub_resource type="Animation" id="Animation_pvrid"]
 length = 0.001
 tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true
-tracks/0/path = NodePath("Intro/RichTextLabel:text")
+tracks/0/path = NodePath("HUD/Intro/RichTextLabel:text")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = {
@@ -36,7 +32,7 @@ resource_name = "YOU WIN"
 tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true
-tracks/0/path = NodePath("Intro/RichTextLabel:text")
+tracks/0/path = NodePath("HUD/Intro/RichTextLabel:text")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = {
@@ -51,7 +47,7 @@ resource_name = "nothing"
 tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true
-tracks/0/path = NodePath("Intro/RichTextLabel:text")
+tracks/0/path = NodePath("HUD/Intro/RichTextLabel:text")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = {
@@ -67,7 +63,7 @@ length = 4.0
 tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true
-tracks/0/path = NodePath("Intro/RichTextLabel:text")
+tracks/0/path = NodePath("HUD/Intro/RichTextLabel:text")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = {
@@ -91,16 +87,15 @@ default_font_size = 100
 [sub_resource type="Theme" id="Theme_3b470"]
 default_font_size = 50
 
+[sub_resource type="Theme" id="Theme_nuk6u"]
+default_font_size = 20
+
+[sub_resource type="PlaceholderTexture2D" id="PlaceholderTexture2D_3b470"]
+
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_6ootx"]
 size = Vector2(4593, 136)
 
 [sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_e34uv"]
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_nuk6u"]
-size = Vector2(572, 1541)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_3b470"]
-size = Vector2(477, 3864)
 
 [sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_3b470"]
 normal = Vector2(-1, 0)
@@ -111,7 +106,114 @@ normal = Vector2(1, 0)
 [node name="GhostOfKhan" type="Node2D" unique_id=807642396]
 script = ExtResource("1_lbhm0")
 
+[node name="HUD" type="CanvasLayer" parent="." unique_id=1093041107]
+script = ExtResource("2_qsdx8")
+
+[node name="Intro" type="Control" parent="HUD" unique_id=1200214255]
+z_index = 8
+layout_mode = 3
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -20.0
+offset_right = 20.0
+offset_bottom = 20.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="IntroAnimation" type="AnimationPlayer" parent="HUD/Intro" unique_id=192913151]
+root_node = NodePath("../../..")
+libraries/ = SubResource("AnimationLibrary_pvrid")
+
+[node name="RichTextLabel" type="RichTextLabel" parent="HUD/Intro" unique_id=1318415499]
+layout_mode = 0
+offset_left = -88.0
+offset_top = -77.0
+offset_right = 100.0
+offset_bottom = 51.0
+theme = SubResource("Theme_aghwi")
+text = "2"
+scroll_active = false
+shortcut_keys_enabled = false
+horizontal_alignment = 1
+
+[node name="RichTextLabel2" type="RichTextLabel" parent="HUD/Intro" unique_id=1627304499]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -486.5
+offset_top = -210.5
+offset_right = 486.5
+offset_bottom = 210.5
+grow_horizontal = 2
+grow_vertical = 2
+theme = SubResource("Theme_3b470")
+text = "The Ghost Of Khan
+
+
+\"My Solider Died\"
+An eye for I..."
+scroll_active = false
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="HUDRoot" type="Control" parent="HUD" unique_id=992755252]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="PlayerHP" type="ProgressBar" parent="HUD/HUDRoot" unique_id=1123981156]
+modulate = Color(0.15233475, 0.99626964, 1, 1)
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = -47.0
+offset_right = 280.0
+offset_bottom = -20.0
+grow_vertical = 0
+show_percentage = false
+script = ExtResource("2_e34uv")
+
+[node name="BossHP" type="ProgressBar" parent="HUD/HUDRoot" unique_id=154827769]
+modulate = Color(1, 0.5073997, 0.49993896, 1)
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -300.0
+offset_top = 30.0
+offset_right = 300.0
+offset_bottom = 57.0
+grow_horizontal = 2
+show_percentage = false
+script = ExtResource("2_e34uv")
+
+[node name="BossName" type="Label" parent="HUD/HUDRoot" unique_id=2041297934]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -56.5
+offset_top = 60.0
+offset_right = 56.5
+offset_bottom = 83.0
+grow_horizontal = 2
+text = "Ghost Of Khan"
+
 [node name="Menu" type="RichTextLabel" parent="." unique_id=793832986]
+visible = false
 z_index = 5
 offset_left = -639.0
 offset_top = -18.00003
@@ -145,49 +247,11 @@ rotation = -3.1415925
 scale = Vector2(1187.3635, -576.4545)
 texture = SubResource("PlaceholderTexture2D_3b470")
 
-[node name="Intro" type="Control" parent="." unique_id=1200214255]
-z_index = 8
-layout_mode = 3
-anchors_preset = 0
-offset_right = 40.0
-offset_bottom = 40.0
-
-[node name="IntroAnimation" type="AnimationPlayer" parent="Intro" unique_id=192913151]
-root_node = NodePath("../..")
-libraries/ = SubResource("AnimationLibrary_pvrid")
-
-[node name="RichTextLabel" type="RichTextLabel" parent="Intro" unique_id=1318415499]
-layout_mode = 0
-offset_left = -93.0
-offset_top = 228.0
-offset_right = 95.0
-offset_bottom = 356.0
-theme = SubResource("Theme_aghwi")
-text = "2"
-scroll_active = false
-shortcut_keys_enabled = false
-horizontal_alignment = 1
-
-[node name="RichTextLabel2" type="RichTextLabel" parent="Intro" unique_id=1627304499]
-layout_mode = 0
-offset_left = -480.0
-offset_top = 150.0
-offset_right = 493.0
-offset_bottom = 571.0
-theme = SubResource("Theme_3b470")
-text = "The Ghost Of Khan
-
-
-\"My Solider Died\"
-An eye for I..."
-scroll_active = false
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="Rai" parent="." unique_id=1497777926 instance=ExtResource("1_6ootx")]
+[node name="Rai" parent="." unique_id=1497777926 node_paths=PackedStringArray("healthBar") instance=ExtResource("1_6ootx")]
 z_index = 0
-position = Vector2(-333.00003, 512)
+position = Vector2(-352, 449)
 scale = Vector2(1.25, 1.25)
+healthBar = NodePath("../HUD/HUDRoot/PlayerHP")
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1733156519]
 position = Vector2(1, 297)
@@ -204,46 +268,24 @@ script = ExtResource("4_y7qrv")
 arrow_scene = ExtResource("6_q3fs2")
 amountOfArrows = 25
 
-[node name="GhostOfKhan" parent="." unique_id=1445261466 groups=["GhostOfKhan"] instance=ExtResource("5_pvrid")]
-position = Vector2(288, 458)
+[node name="GhostOfKhan" parent="." unique_id=1445261466 node_paths=PackedStringArray("healthBar") groups=["GhostOfKhan"] instance=ExtResource("5_pvrid")]
+position = Vector2(308, 390)
+healthBar = NodePath("../HUD/HUDRoot/BossHP")
 
 [node name="StaticBody2D2" type="StaticBody2D" parent="." unique_id=622263051]
 collision_layer = 33
 collision_mask = 33
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D2" unique_id=548427002]
-position = Vector2(7, 645)
+position = Vector2(4, 584)
 shape = SubResource("RectangleShape2D_6ootx")
 
-[node name="Sprite2D2" type="Sprite2D" parent="StaticBody2D2" unique_id=1821481884]
+[node name="Sprite2D2" type="Sprite2D" parent="StaticBody2D2/CollisionShape2D" unique_id=1821481884]
 modulate = Color(0.27058825, 0.13725491, 0.12156863, 1)
 material = SubResource("CanvasItemMaterial_e34uv")
-position = Vector2(-6.9999995, 943.00006)
+position = Vector2(26, 301.00003)
 scale = Vector2(3.8558335, 1.0507758)
 texture = ExtResource("7_3b470")
-
-[node name="Bouncer" type="Area2D" parent="StaticBody2D2" unique_id=405916784]
-position = Vector2(358, 490)
-scale = Vector2(0.25, 0.25)
-script = ExtResource("5_aghwi")
-
-[node name="CollisionShape2D3" type="CollisionShape2D" parent="StaticBody2D2/Bouncer" unique_id=523438189]
-position = Vector2(3720, -412)
-shape = SubResource("RectangleShape2D_nuk6u")
-
-[node name="CollisionShape2D2" type="CollisionShape2D" parent="StaticBody2D2/Bouncer" unique_id=93864535]
-position = Vector2(-6108, -448)
-shape = SubResource("RectangleShape2D_nuk6u")
-
-[node name="StaticBody2D" type="StaticBody2D" parent="StaticBody2D2/Bouncer" unique_id=697090027]
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D2/Bouncer/StaticBody2D" unique_id=2011171205]
-position = Vector2(4257.5, -816)
-shape = SubResource("RectangleShape2D_3b470")
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D2/Bouncer/StaticBody2D/CollisionShape2D" unique_id=499641619]
-position = Vector2(-10881.5, 88)
-shape = SubResource("RectangleShape2D_3b470")
 
 [node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=705874008]
 stream = ExtResource("8_y7qrv")
@@ -266,5 +308,3 @@ shape = SubResource("WorldBoundaryShape2D_3b470")
 [node name="CollisionShape2D2" type="CollisionShape2D" parent="WorldBoundaries" unique_id=63715952]
 position = Vector2(-512, 340)
 shape = SubResource("WorldBoundaryShape2D_e34uv")
-
-[connection signal="area_entered" from="StaticBody2D2/Bouncer" to="StaticBody2D2/Bouncer" method="_on_bouncer_area_entered"]

@@ -1,3 +1,3 @@
 [gd_scene format=3 uid="uid://clkc7i54ea1h6"]
 
-[node name="Tutorial" type="Node2D"]
+[node name="Tutorial" type="Node2D" unique_id=694412294]

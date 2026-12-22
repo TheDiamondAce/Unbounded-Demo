@@ -1,11 +1,11 @@
 extends Node2D
 
 @onready var gameplay:= $"."
-@onready var intro_anim := $Intro/IntroAnimation
+@onready var intro_anim := $HUD/Intro/IntroAnimation
 @onready var player =$Rai
 @onready var ghostOfKhan = $GhostOfKhan
-@onready var intro = $Intro
-@onready var title = $Intro/RichTextLabel2
+@onready var intro = $HUD/Intro
+@onready var title = $HUD/Intro/RichTextLabel2
 @onready var menu = $Menu
 var isInMenu = false	
 

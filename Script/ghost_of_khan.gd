@@ -3,11 +3,13 @@ class_name GhostOfKhan extends CharacterBody2D
 @onready var animSprite = $KhanAnimations
 @onready var animationPlayer = $KhanAnimation
 @onready var arrowNode = $"../ArrowNode"
-@onready var intro = $"../Intro"
+@onready var intro = $"../HUD/Intro"
 @onready var youWin = preload("res://Scene/youWin.tscn")
 @export var healthBar : HealthBar
 @export var walkSFX : AudioStreamPlayer2D
 @export var sfx : AudioStreamPlayer2D
+@export var min_x : float = -700 # Left arena
+@export var max_x : float = 700 # Right arena
 var sfx_library = {
 	"slash": [
 		preload("res://Audio/SFX/Attack_SFX/Slash/slash1.mp3"),
@@ -67,6 +69,73 @@ func _physics_process(delta: float) -> void:
 			walkTime.start(0.5)
 
 	move_and_slide()
+	
+	if not awaitingForControls:
+		if global_position.x <= min_x:
+			global_position.x = min_x
+			velocity.x = abs(velocity.x) if velocity.x != 0 else SPEED
+			trigger_wall_attack()
+		elif global_position.x >= max_x:
+			global_position.x = max_x
+			velocity.x = -abs(velocity.x) if velocity.x != 0 else -SPEED
+			trigger_wall_attack()
+			
+func trigger_wall_attack() -> void:
+	if flipLocked > 0 or isAttacking:
+		return
+	flipLocked = 2.0
+	if getChance():
+		choose_attack()
+	else:
+		animSprite.play("Dash")
+func choose_attack() -> void:
+	var attacks: Array[Callable] = [
+		attack_arrow_rain,
+		attack_melee_slash,
+		#Later attacks can be added here, make sure to follow thiis for future boss fights
+	]
+	attacks.pick_random().call()
+	
+#Add boss phases and also make the animation calling less repetitive and add a function to choose animation unless already added, also make phases unlocked more random attacks
+#Or allow for more harsher attacks.
+#Make the arrows more faster as the phases of the boss fight continue
+#also make it so that there is a arrows flying up animation to have a reaction timer before the barrage swarms in; A telegraph or indicator.
+#Put telegraphs for every attack so its seeable instead of too harsh
+func attack_arrow_rain() -> void:
+	isAttacking = true
+	animSprite.play("Attack")
+	arrowNode.start_attack()
+	await arrowNode.attack_finished
+	_finish_attack()	
+
+func attack_melee_slash() -> void:
+	#For this attack, i have an attack_melee and attack_wait, so make it so that when the ghost of khan gets close to the player, then it resumes the animation.
+	isAttacking = true
+	animSprite.play("Attack_Melee")
+	await get_tree().create_timer(1.5).timeout
+	soundEffects("slash")
+	animationPlayer.play("attack_melee")
+	await animationPlayer.animation_finished
+	_finish_attack()
+	
+#Add an  attack that spawns in armies troopers of himself, then make it so that the army troopers, if they take damager, inflicts damage upon the ghost of khan too
+#Also add in a 1v1 ghost of khan and a transition into phase two, of him getting onto his horse for phase 2 to 3
+#Phase 4 is then his horse riding off, you mount onto it, then ghost of khan becomes big and you have to fight him with mutliple attacks upon you while you fight the armies and him
+#then he is downed, finish him type sh
+	
+func _finish_attack() -> void:
+	isAttacking = false
+	resetAnim()
+	animSprite.play("Dash")
+	
+func emitFlip(prority = false) -> void:
+	if flipLocked <= 0:
+		velocity.x = -velocity.x
+		if prority:
+			trigger_wall_attack()
+		
+		
+		
 
 func set_health(amount : int):
 	currentHealth = amount
@@ -108,7 +177,7 @@ func take_damage(amount : float):
 	
 	currentHealth-=amount
 	if currentHealth <=0:
-		get_tree().call_deferred("changea_scene_to_packed", youWin)
+		get_tree().call_deferred("change_scene_to_packed", youWin)
 		queue_free()
 		
 		
@@ -126,36 +195,7 @@ func awaitControls(yes : bool):
 		animSprite.play("Dash")
 		velocity.x = -SPEED
 		
-func emitFlip(priority = false):
-	if flipLocked <=0:
-		print("UNLOCKED")
-		if priority:
-			velocity.x = -velocity.x
-			print("LOCKED")
-			flipLocked =2.0
-			
-			if getChance():
-				var randAttack = randi_range(1,2)
-				if randAttack ==1:
-					animSprite.play("Attack")
-					arrowNode.start_attack()
-					isAttacking = true
-					await get_tree().create_timer(5.0).timeout
-					isAttacking = false
-					resetAnim()
-				else:
-					animSprite.play("Attack_Melee")
-					isAttacking = true
-					await get_tree().create_timer(1.5).timeout
-					soundEffects("slash")
-					animationPlayer.play("attack_melee")
-					await animationPlayer.animation_finished
-					isAttacking = false
-					resetAnim()
-			if !getChance() && !isAttacking:
-				animSprite.play("Dash")
-		else:
-			velocity.x = -velocity.x
+
 
 func soundEffects(action : String, soundList = "", db : float = 0) -> void:
 	if sfx_library.has(action):

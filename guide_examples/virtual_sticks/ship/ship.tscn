@@ -1,11 +1,11 @@
-[gd_scene load_steps=3 format=3 uid="uid://dnsukbw60m8xf"]
+[gd_scene format=3 uid="uid://dnsukbw60m8xf"]
 
-[ext_resource type="Script" path="res://guide_examples/virtual_sticks/ship/ship.gd" id="1_jxjub"]
+[ext_resource type="Script" uid="uid://cj3vsfo4g6gyl" path="res://guide_examples/virtual_sticks/ship/ship.gd" id="1_jxjub"]
 [ext_resource type="Texture2D" uid="uid://cikl7i56dtup3" path="res://guide_examples/virtual_sticks/ship/spaceship.png" id="2_ubjvp"]
 
-[node name="Ship" type="Node2D"]
+[node name="Ship" type="Node2D" unique_id=351587043]
 script = ExtResource("1_jxjub")
 
-[node name="Spaceship" type="Sprite2D" parent="."]
+[node name="Spaceship" type="Sprite2D" parent="." unique_id=986276245]
 rotation = 1.5708
 texture = ExtResource("2_ubjvp")

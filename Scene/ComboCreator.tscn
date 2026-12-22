@@ -1,13 +1,13 @@
-[gd_scene load_steps=2 format=3 uid="uid://dyevxras5osrk"]
+[gd_scene format=3 uid="uid://dyevxras5osrk"]
 
 [ext_resource type="Script" uid="uid://cq4l85fm8x6du" path="res://Script/ComboCreator.gd" id="1_7nk0m"]
 
-[node name="ComboCreator" type="Node2D"]
+[node name="ComboCreator" type="Node2D" unique_id=167834734]
 script = ExtResource("1_7nk0m")
 
-[node name="Camera2D" type="Camera2D" parent="."]
+[node name="Camera2D" type="Camera2D" parent="." unique_id=1723795914]
 
-[node name="ComboList" type="RichTextLabel" parent="."]
+[node name="ComboList" type="RichTextLabel" parent="." unique_id=1624305974]
 offset_left = -329.0
 offset_top = -89.0
 offset_right = 373.0
@@ -15,7 +15,7 @@ offset_bottom = -49.0
 text = "Last Button Pressed:"
 scroll_active = false
 
-[node name="Title" type="TextEdit" parent="."]
+[node name="Title" type="TextEdit" parent="." unique_id=623835109]
 offset_left = -353.0
 offset_top = -279.0
 offset_right = 391.0
@@ -25,7 +25,7 @@ text = "Combo Creator"
 editable = false
 emoji_menu_enabled = false
 
-[node name="Combo List" type="TextEdit" parent="."]
+[node name="Combo List" type="TextEdit" parent="." unique_id=1723841377]
 offset_left = -398.0
 offset_top = 16.0
 offset_right = 373.0

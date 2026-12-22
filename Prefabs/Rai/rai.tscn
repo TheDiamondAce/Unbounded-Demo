@@ -3,7 +3,6 @@
 [ext_resource type="Script" uid="uid://g2xgxeb670ri" path="res://Script/PlayerController.gd" id="1_4vrd6"]
 [ext_resource type="SpriteFrames" uid="uid://7edxy6uay8ty" path="res://Animations/MC_Anim.tres" id="2_p1qhu"]
 [ext_resource type="PackedScene" uid="uid://ba8gjbvb0w36" path="res://Scene/youLose.tscn" id="2_xj1f8"]
-[ext_resource type="Script" uid="uid://bavd6dhhy4if6" path="res://Script/healthbar.gd" id="4_0xflu"]
 [ext_resource type="Script" uid="uid://73xxg0mh51c4" path="res://Script/MyHitbox.gd" id="4_nqr50"]
 [ext_resource type="Script" uid="uid://bi8e7iays2vyf" path="res://Script/MyHurtBox.gd" id="5_nqr50"]
 [ext_resource type="AudioStream" uid="uid://bec5eglf8rkb2" path="res://Audio/SFX/Attack_SFX/Punches/punch_sfx1.mp3" id="7_lwmko"]
@@ -996,12 +995,11 @@ _data = {
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_xj1f8"]
 size = Vector2(56, 4)
 
-[node name="Rai" type="CharacterBody2D" unique_id=809542444 node_paths=PackedStringArray("healthBar", "attackArea", "hurtBoxLayer", "sfx") groups=["Player"]]
+[node name="Rai" type="CharacterBody2D" unique_id=809542444 node_paths=PackedStringArray("attackArea", "hurtBoxLayer", "sfx") groups=["Player"]]
 z_index = 1
 script = ExtResource("1_4vrd6")
 impVelocity = 1200.0
 cooldownDuration = 1.2
-healthBar = NodePath("Health")
 youLoseScene = ExtResource("2_xj1f8")
 comboDuration = 0.3
 attackArea = NodePath("Rai_Animation/MyHitbox")
@@ -1027,13 +1025,6 @@ scale = Vector2(0.999999, 0.999999)
 shape = SubResource("RectangleShape2D_0xflu")
 disabled = true
 debug_color = Color(1, 0.00779644, 0.0467475, 0.42)
-
-[node name="Health" type="ProgressBar" parent="." unique_id=165112681]
-offset_left = -55.0
-offset_top = -64.0
-offset_right = 54.0
-offset_bottom = -37.0
-script = ExtResource("4_0xflu")
 
 [node name="VisualRoot" type="Node2D" parent="." unique_id=633656374]
 

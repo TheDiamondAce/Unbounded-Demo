@@ -1,7 +1,7 @@
 extends Node2D
 
 @onready var ghost_of_khan = $"../GhostOfKhan"
-var speed = 600
+var speed = 1500
 var awatingControls = false	
 func _process(delta: float) -> void:
 	if ghost_of_khan.awaitingForControls == true:

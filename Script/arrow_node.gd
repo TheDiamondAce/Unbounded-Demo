@@ -1,21 +1,32 @@
 extends Node2D
 
+signal attack_finished
+
 @export var arrow_scene: PackedScene
-@export_range(0,500) var amountOfArrows: int
+@export var amountOfArrows : int = 40
+@export var spawn_interval : float = 0.1
+@export var min_spawn_x : float = -500
+@export var max_spawn_x = 500
+@export var spawn_y: float = -100
 @onready var ghost_of_khan = $"../GhostOfKhan"
 
+var is_spawning: bool = false
 func start_attack():
+	if is_spawning:
+		return
+	is_spawning = true
 	for i in range(amountOfArrows):
-		if ghost_of_khan.awaitingForControls == false:
-			var new_arrow = arrow_scene.instantiate()
+		_spawn_arrow()
+		#Waits for the next call, the for loop
+		await get_tree().create_timer(spawn_interval).timeout
 		
-			var random_x = randf_range(-500,500)
-
-			new_arrow.position = Vector2(random_x,-100)
-		
-			get_tree().current_scene.add_child(new_arrow)
-		
-			await get_tree().create_timer(0.2).timeout
-		else:
-			await ghost_of_khan.awaitingForControls == true
+	is_spawning = false
+	attack_finished.emit()
+	
+func _spawn_arrow() -> void:
+	var arrow = arrow_scene.instantiate()
+	var random_x = randf_range(min_spawn_x,max_spawn_x)
+	arrow.global_position = Vector2(random_x, spawn_y)
+	get_tree().current_scene.add_child(arrow)
+				
 		

@@ -1,7 +1,7 @@
-[gd_scene load_steps=2 format=3 uid="uid://bw6se1yoon6k3"]
+[gd_scene format=3 uid="uid://bw6se1yoon6k3"]
 
 [ext_resource type="PackedScene" uid="uid://c5rhdgyx2krpj" path="res://FrameDataSystemV1/Rai/straight_punch.tscn" id="1_bg8qn"]
 
-[node name="AttackArea" type="Area2D" groups=["Player Attack"]]
+[node name="AttackArea" type="Area2D" unique_id=222952609 groups=["Player Attack"]]
 
-[node name="straightPunch" parent="." instance=ExtResource("1_bg8qn")]
+[node name="straightPunch" parent="." unique_id=669967085 instance=ExtResource("1_bg8qn")]

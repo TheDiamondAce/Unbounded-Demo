@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3 uid="uid://dw5kpggqwmiun"]
+[gd_scene format=3 uid="uid://dw5kpggqwmiun"]
 
 [ext_resource type="Script" uid="uid://cx0gum77ou03m" path="res://Script/kai_locked.gd" id="1_sjari"]
 [ext_resource type="Texture2D" uid="uid://d2c5q31jruki7" path="res://images/Spritesheets/Kai/Kai_Idle_Fighting.png" id="2_4vgcw"]
@@ -18,7 +18,7 @@ animations = [{
 "duration": 1.0,
 "texture": ExtResource("3_cdcvl")
 }],
-"loop": true,
+"loop": 1,
 "name": &"Attack",
 "speed": 5.0
 }, {
@@ -26,7 +26,7 @@ animations = [{
 "duration": 1.0,
 "texture": ExtResource("4_uk1cd")
 }],
-"loop": true,
+"loop": 1,
 "name": &"Idle",
 "speed": 5.0
 }, {
@@ -34,7 +34,7 @@ animations = [{
 "duration": 1.0,
 "texture": ExtResource("5_wyyw6")
 }],
-"loop": true,
+"loop": 1,
 "name": &"Locked",
 "speed": 5.0
 }, {
@@ -42,7 +42,7 @@ animations = [{
 "duration": 1.0,
 "texture": ExtResource("2_4vgcw")
 }],
-"loop": true,
+"loop": 1,
 "name": &"chase",
 "speed": 5.0
 }, {
@@ -50,7 +50,7 @@ animations = [{
 "duration": 1.0,
 "texture": ExtResource("6_4vgcw")
 }],
-"loop": true,
+"loop": 1,
 "name": &"temp_ded",
 "speed": 5.0
 }]
@@ -61,33 +61,33 @@ size = Vector2(400, 580)
 [sub_resource type="CircleShape2D" id="CircleShape2D_rl2l2"]
 radius = 4911.02
 
-[node name="Kai" type="CharacterBody2D" node_paths=PackedStringArray("lookCollider", "hurtBox")]
+[node name="Kai" type="CharacterBody2D" unique_id=488546923 node_paths=PackedStringArray("lookCollider", "hurtBox")]
 scale = Vector2(0.1, 0.1)
 script = ExtResource("1_sjari")
 lookCollider = NodePath("LookArea/lookRadius")
 hurtBox = NodePath("hurtBox")
 
-[node name="Health" type="ProgressBar" parent="."]
+[node name="Health" type="ProgressBar" parent="." unique_id=1677696569]
 offset_left = -55.0
 offset_top = -64.0
 offset_right = 54.0
 offset_bottom = -37.0
 script = ExtResource("3_wyyw6")
 
-[node name="Kai" type="AnimatedSprite2D" parent="."]
+[node name="Kai" type="AnimatedSprite2D" parent="." unique_id=1240909641]
 sprite_frames = SubResource("SpriteFrames_psoxu")
 animation = &"temp_ded"
 
-[node name="hurtBox" type="CollisionShape2D" parent="."]
+[node name="hurtBox" type="CollisionShape2D" parent="." unique_id=1617188039]
 position = Vector2(40, 10.001)
 shape = SubResource("RectangleShape2D_k5eaa")
 
-[node name="LookArea" type="Area2D" parent="."]
+[node name="LookArea" type="Area2D" parent="." unique_id=842369899]
 
-[node name="lookRadius" type="CollisionShape2D" parent="LookArea"]
+[node name="lookRadius" type="CollisionShape2D" parent="LookArea" unique_id=683128315]
 shape = SubResource("CircleShape2D_rl2l2")
 
-[node name="AttackArea" parent="." instance=ExtResource("8_uk1cd")]
+[node name="AttackArea" parent="." unique_id=19694603 instance=ExtResource("8_uk1cd")]
 
 [connection signal="area_entered" from="LookArea" to="." method="_on_look_area_entered"]
 [connection signal="area_exited" from="LookArea" to="." method="_on_look_area_exited"]

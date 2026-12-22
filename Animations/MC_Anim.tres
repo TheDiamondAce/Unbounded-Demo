@@ -44,7 +44,7 @@ animations = [{
 "duration": 1.0,
 "texture": ExtResource("1_6rn4r")
 }],
-"loop": true,
+"loop": 1,
 "name": &"dash",
 "speed": 5.0
 }, {
@@ -52,7 +52,7 @@ animations = [{
 "duration": 1.0,
 "texture": ExtResource("1_hj8ti")
 }],
-"loop": true,
+"loop": 1,
 "name": &"duck",
 "speed": 1.0
 }, {
@@ -60,7 +60,7 @@ animations = [{
 "duration": 1.0,
 "texture": ExtResource("1_woupi")
 }],
-"loop": true,
+"loop": 1,
 "name": &"duck_left",
 "speed": 5.0
 }, {
@@ -68,7 +68,7 @@ animations = [{
 "duration": 1.0,
 "texture": ExtResource("2_hj8ti")
 }],
-"loop": true,
+"loop": 1,
 "name": &"duck_right",
 "speed": 5.0
 }, {
@@ -76,7 +76,7 @@ animations = [{
 "duration": 1.0,
 "texture": ExtResource("5_thjf2")
 }],
-"loop": true,
+"loop": 1,
 "name": &"falling",
 "speed": 5.0
 }, {
@@ -84,7 +84,7 @@ animations = [{
 "duration": 1.0,
 "texture": ExtResource("2_mpqvv")
 }],
-"loop": true,
+"loop": 1,
 "name": &"hook",
 "speed": 1.0
 }, {
@@ -92,7 +92,7 @@ animations = [{
 "duration": 1.0,
 "texture": ExtResource("6_6rn4r")
 }],
-"loop": true,
+"loop": 1,
 "name": &"hop",
 "speed": 5.0
 }, {
@@ -100,7 +100,7 @@ animations = [{
 "duration": 1.0,
 "texture": ExtResource("3_hj8ti")
 }],
-"loop": true,
+"loop": 1,
 "name": &"idle",
 "speed": 5.0
 }, {
@@ -108,7 +108,7 @@ animations = [{
 "duration": 1.0,
 "texture": ExtResource("9_wsw1d")
 }],
-"loop": true,
+"loop": 1,
 "name": &"jumping",
 "speed": 5.0
 }, {
@@ -116,7 +116,7 @@ animations = [{
 "duration": 3.0,
 "texture": ExtResource("4_wpk2c")
 }],
-"loop": true,
+"loop": 1,
 "name": &"kick",
 "speed": 1.0
 }, {
@@ -124,7 +124,7 @@ animations = [{
 "duration": 1.0,
 "texture": ExtResource("11_5xdqj")
 }],
-"loop": true,
+"loop": 1,
 "name": &"landing",
 "speed": 5.0
 }, {
@@ -132,7 +132,7 @@ animations = [{
 "duration": 3.0,
 "texture": ExtResource("5_m1iy8")
 }],
-"loop": true,
+"loop": 1,
 "name": &"punch",
 "speed": 1.0
 }, {
@@ -203,7 +203,7 @@ animations = [{
 "duration": 1.0,
 "texture": ExtResource("34_a2fnk")
 }],
-"loop": true,
+"loop": 1,
 "name": &"walk",
 "speed": 24.0
 }, {
@@ -211,7 +211,7 @@ animations = [{
 "duration": 1.0,
 "texture": ExtResource("6_qful5")
 }],
-"loop": true,
+"loop": 1,
 "name": &"weave",
 "speed": 5.0
 }, {
@@ -219,7 +219,7 @@ animations = [{
 "duration": 1.0,
 "texture": ExtResource("9_m1iy8")
 }],
-"loop": true,
+"loop": 1,
 "name": &"weave_left",
 "speed": 5.0
 }, {
@@ -227,7 +227,7 @@ animations = [{
 "duration": 1.0,
 "texture": ExtResource("10_qful5")
 }],
-"loop": true,
+"loop": 1,
 "name": &"weave_right",
 "speed": 5.0
 }]
