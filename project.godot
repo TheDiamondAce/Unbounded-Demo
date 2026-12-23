@@ -16,6 +16,10 @@ config/features=PackedStringArray("4.8", "GL Compatibility")
 boot_splash/image="uid://cke1gmtbbptre"
 config/icon="res://icon.svg"
 
+[autoload]
+
+Events="*uid://dwxl3eamnafyn"
+
 [display]
 
 window/size/viewport_width=1024

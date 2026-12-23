@@ -1,3 +1,4 @@
+class_name ArrowRain
 extends Node2D
 
 signal attack_finished
@@ -8,7 +9,8 @@ signal attack_finished
 @export var min_spawn_x : float = -500
 @export var max_spawn_x = 500
 @export var spawn_y: float = -100
-@onready var ghost_of_khan = $"../GhostOfKhan"
+@export var ghost_of_khan: GhostOfKhan
+
 
 var is_spawning: bool = false
 func start_attack():
@@ -25,8 +27,13 @@ func start_attack():
 	
 func _spawn_arrow() -> void:
 	var arrow = arrow_scene.instantiate()
+	
+	arrow.ghost_of_khan = ghost_of_khan
+	
 	var random_x = randf_range(min_spawn_x,max_spawn_x)
-	arrow.global_position = Vector2(random_x, spawn_y)
+	
 	get_tree().current_scene.add_child(arrow)
+	
+	arrow.global_position = Vector2(random_x, spawn_y)
 				
 		

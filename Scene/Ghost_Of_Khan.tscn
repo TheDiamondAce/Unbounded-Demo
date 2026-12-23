@@ -87,6 +87,28 @@ default_font_size = 100
 [sub_resource type="Theme" id="Theme_3b470"]
 default_font_size = 50
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_e34uv"]
+bg_color = Color(0.101960786, 0.101960786, 0.12156863, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.8980392, 0.8980392, 0.8980392, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_4d6df"]
+bg_color = Color(0.12930286, 0.36054534, 0.6, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_qsdx8"]
+bg_color = Color(0.101960786, 0.101960786, 0.12156863, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.8980392, 0.8980392, 0.8980392, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_epc71"]
+bg_color = Color(0.7529412, 0.22352941, 0.16862746, 1)
+
 [sub_resource type="Theme" id="Theme_nuk6u"]
 default_font_size = 20
 
@@ -106,8 +128,10 @@ normal = Vector2(1, 0)
 [node name="GhostOfKhan" type="Node2D" unique_id=807642396]
 script = ExtResource("1_lbhm0")
 
-[node name="HUD" type="CanvasLayer" parent="." unique_id=1093041107]
+[node name="HUD" type="CanvasLayer" parent="." unique_id=1093041107 node_paths=PackedStringArray("player_hp_bar", "boss_hp_bar")]
 script = ExtResource("2_qsdx8")
+player_hp_bar = NodePath("HUDRoot/PlayerHP")
+boss_hp_bar = NodePath("HUDRoot/BossHP")
 
 [node name="Intro" type="Control" parent="HUD" unique_id=1200214255]
 z_index = 8
@@ -173,7 +197,6 @@ grow_vertical = 2
 mouse_filter = 2
 
 [node name="PlayerHP" type="ProgressBar" parent="HUD/HUDRoot" unique_id=1123981156]
-modulate = Color(0.15233475, 0.99626964, 1, 1)
 layout_mode = 1
 anchors_preset = 2
 anchor_top = 1.0
@@ -183,11 +206,12 @@ offset_top = -47.0
 offset_right = 280.0
 offset_bottom = -20.0
 grow_vertical = 0
+theme_override_styles/background = SubResource("StyleBoxFlat_e34uv")
+theme_override_styles/fill = SubResource("StyleBoxFlat_4d6df")
 show_percentage = false
 script = ExtResource("2_e34uv")
 
 [node name="BossHP" type="ProgressBar" parent="HUD/HUDRoot" unique_id=154827769]
-modulate = Color(1, 0.5073997, 0.49993896, 1)
 layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
@@ -197,6 +221,8 @@ offset_top = 30.0
 offset_right = 300.0
 offset_bottom = 57.0
 grow_horizontal = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_qsdx8")
+theme_override_styles/fill = SubResource("StyleBoxFlat_epc71")
 show_percentage = false
 script = ExtResource("2_e34uv")
 
@@ -247,11 +273,10 @@ rotation = -3.1415925
 scale = Vector2(1187.3635, -576.4545)
 texture = SubResource("PlaceholderTexture2D_3b470")
 
-[node name="Rai" parent="." unique_id=1497777926 node_paths=PackedStringArray("healthBar") instance=ExtResource("1_6ootx")]
+[node name="Rai" parent="." unique_id=1497777926 instance=ExtResource("1_6ootx")]
 z_index = 0
 position = Vector2(-352, 449)
 scale = Vector2(1.25, 1.25)
-healthBar = NodePath("../HUD/HUDRoot/PlayerHP")
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1733156519]
 position = Vector2(1, 297)
@@ -263,14 +288,15 @@ position = Vector2(-540, 143)
 scale = Vector2(2.026, 1.22229)
 texture = ExtResource("2_vkxmr")
 
-[node name="ArrowNode" type="Node2D" parent="." unique_id=84282985 groups=["GhostOfKhan"]]
+[node name="ArrowNode" type="Node2D" parent="." unique_id=84282985 node_paths=PackedStringArray("ghost_of_khan") groups=["GhostOfKhan"]]
 script = ExtResource("4_y7qrv")
 arrow_scene = ExtResource("6_q3fs2")
 amountOfArrows = 25
+ghost_of_khan = NodePath("../GhostOfKhan")
 
-[node name="GhostOfKhan" parent="." unique_id=1445261466 node_paths=PackedStringArray("healthBar") groups=["GhostOfKhan"] instance=ExtResource("5_pvrid")]
+[node name="GhostOfKhan" parent="." unique_id=1445261466 node_paths=PackedStringArray("arrowNode") groups=["GhostOfKhan"] instance=ExtResource("5_pvrid")]
 position = Vector2(308, 390)
-healthBar = NodePath("../HUD/HUDRoot/BossHP")
+arrowNode = NodePath("../ArrowNode")
 
 [node name="StaticBody2D2" type="StaticBody2D" parent="." unique_id=622263051]
 collision_layer = 33

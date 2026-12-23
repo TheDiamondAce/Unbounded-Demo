@@ -2,10 +2,11 @@ class_name GhostOfKhan extends CharacterBody2D
 
 @onready var animSprite = $KhanAnimations
 @onready var animationPlayer = $KhanAnimation
-@onready var arrowNode = $"../ArrowNode"
-@onready var intro = $"../HUD/Intro"
+
+@export_category("Attack Systems")
+@export var arrowNode: ArrowRain
+
 @onready var youWin = preload("res://Scene/youWin.tscn")
-@export var healthBar : HealthBar
 @export var walkSFX : AudioStreamPlayer2D
 @export var sfx : AudioStreamPlayer2D
 @export var min_x : float = -700 # Left arena
@@ -24,20 +25,22 @@ var walking = preload("res://Audio/SFX/Movement SFX/horsewalking.mp3")
 
 const SPEED = 900 
 const JUMP_VELOCITY = -400.0
-var currentHealth
+var currentHealth: int
+var max_health: int
 var awaitingForControls = false
 var isAttacking = false
 signal Attacking
 var selfFlip
 var flipCountdown = 3
 var flipLocked = 0
+var damage_tween: Tween
 
 #Hurtbox for the boss is really big so you can actually hit, make 3 modes where one is easy, one is normal, one is hard, for now its easy for easier understanding.
 func _ready() -> void:
 	youWin = preload("res://Scene/youWin.tscn")
 	if awaitingForControls:
 		velocity.x =0
-	currentHealth = currentHealth
+	Events.boss_hp_changed.emit(currentHealth, max_health)
 	animSprite.play("Start")
 func _physics_process(delta: float) -> void:
 	if awaitingForControls:
@@ -138,53 +141,30 @@ func emitFlip(prority = false) -> void:
 		
 
 func set_health(amount : int):
-	currentHealth = amount
-	healthBar.set_health(currentHealth)
-	healthBar.on_health_changed(currentHealth)
+	max_health = amount
+	currentHealth = max_health
 
 func take_damage(amount : float):
-	#fix the fact that if you get hit spammed, boss gets stun locked and its impossible for him to move
-	var lastAnimation
-	var lastFrame
-	var lastVelocity
-	print("OW")
-	if animSprite.animation != "Hurt":
-		lastAnimation = animSprite.animation
-	else: if animSprite.animation == "Hurt":
-		lastAnimation = "Dash"
-	lastFrame = animSprite.frame
-	if velocity.x != 0:
-		lastVelocity = velocity.x
-	else: if velocity.x == 0:
-		if animSprite.flip_h == false:
-			lastVelocity = -SPEED
-		if animSprite.flip_h == true:
-			lastVelocity	= SPEED		
-	velocity.x =0
-	animationPlayer.play("hurt")
-	await animationPlayer.animation_finished
-	velocity.x = lastVelocity
-	animSprite.play(lastAnimation)
+	if currentHealth <= 0 or awaitingForControls:
+		return
+	currentHealth = maxi(0,currentHealth - roundi(amount))
 	
-	for i in range(randi_range(0,5)):
-		
-		if animationPlayer.current_animation != "hurt":
-			print("Flipped!")
-			await get_tree().create_timer(randf_range(0,1.2)).timeout
-			emitFlip()
-	print("BACK ON!")
-	animSprite.frame = lastFrame
+	Events.boss_hp_changed.emit(currentHealth,max_health)
 	
-	currentHealth-=amount
-	if currentHealth <=0:
+	if currentHealth <= 0:
+		Events.fight_ended.emit(true)
 		get_tree().call_deferred("change_scene_to_packed", youWin)
-		queue_free()
-		
-		
-		
-		
-		
-	healthBar.on_health_changed(currentHealth)
+		return
+	damage_flash()
+	
+func damage_flash() -> void:
+	if damage_tween and damage_tween.is_valid():
+		damage_tween.kill()
+	animSprite.modulate = Color(1.0,0.35,0.35)
+	
+	damage_tween = create_tween()
+	
+	damage_tween.tween_property(animSprite, "modulate", Color.WHITE, 0.12)
 	
 func awaitControls(yes : bool):
 	if yes:

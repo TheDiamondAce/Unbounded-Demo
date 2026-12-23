@@ -13,7 +13,7 @@ class_name Player extends CharacterBody2D
 @export var cooldownDuration : float
 
 @export_category("Stats Variables")
-@export var healthBar : ProgressBar
+
 @export var youLoseScene : PackedScene
 
 @export_category("Action Variables")
@@ -46,7 +46,8 @@ var inputSequence = []
 var comboTimer = 0.0
 var direction
 var direction_offset = 7
-var currentHealth
+var currentHealth: int
+var max_health: int
 var isInCombo
 var comboList = ["CorkScrew"]
 var currentCombo
@@ -75,7 +76,9 @@ var sfx_library = {
 	}	
 }
 
-	#to test out if healthbar works or not
+func _ready() -> void:
+	Events.player_hp_changed.emit(currentHealth, max_health)
+	
 func _physics_process(delta: float) -> void:
 	if animationPlayer.current_animation != "RESET" && !isAttacking:
 		animationPlayer.play("RESET")
@@ -88,8 +91,6 @@ func _physics_process(delta: float) -> void:
 	
 	combo_excecute()
 	input()
-	#Health Code to connect to script
-	healthBar.on_health_changed(currentHealth)
 	#fix this ungodly hitbox thingy whatever ts is and make it more better. This is just to fix the fact that hitbox doesnt flip properly.
 	if animSprite.flip_h == true:
 		myHitbox.scale.x = -1
@@ -291,20 +292,27 @@ func soundEffects(action : String, soundList = "", db : float = 0) -> void:
 
 		pass
 func set_health(amount : float):
-	currentHealth = amount
-	healthBar.set_health(currentHealth)
-	healthBar.on_health_changed(currentHealth)
+	max_health = int(amount)
+	currentHealth = max_health
 	
 func take_damage(amount: float):
-	currentHealth -= amount
-	if amount <= 30 && amount >0:
-		soundEffects("hit","light")
-	if amount > 30 && amount <= 70:
-		soundEffects("hit","medium")
-	if amount > 70:
-		soundEffects("hit","hard", 10) 
-	if currentHealth <=0:
-		get_tree().change_scene_to_packed(youLoseScene)
+	if currentHealth <= 0:
+		return
+	currentHealth = maxi(0,currentHealth-roundi(amount))
+	
+	Events.player_hp_changed.emit(currentHealth, max_health)
+	
+	if amount > 0 and amount <=30:
+		soundEffects("hit", "light")
+	elif amount > 30 and amount <= 70:
+		soundEffects("hit", "medium")
+	elif amount > 70:
+		soundEffects("hit", "hard", 10)
+	if currentHealth <= 0:
+		Events.fight_ended.emit(false)
+		get_tree().call_deferred("change_scene_to_packed", youLoseScene)
+		
+		
 func input() -> void:
 	if Input.is_action_just_pressed("left"):
 		record_input("left")

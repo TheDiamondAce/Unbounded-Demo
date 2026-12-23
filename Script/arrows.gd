@@ -1,13 +1,17 @@
 extends Node2D
 
-@onready var ghost_of_khan = $"../GhostOfKhan"
-var speed = 1500
-var awatingControls = false	
+var ghost_of_khan: GhostOfKhan
+
+@export var speed: float = 1500.0
+
 func _process(delta: float) -> void:
-	if ghost_of_khan.awaitingForControls == true:
-		position.y += 0
-	else:
-		position.y += speed*delta
-	
+	if not is_instance_valid(ghost_of_khan):
+		queue_free()
+		return
+	if ghost_of_khan.awaitingForControls:
+		return
+		
+	position.y += speed * delta
+
 func _on_visible_on_screen_notifier_2d_screen_exited() -> void:
 	queue_free()
