@@ -9,8 +9,10 @@ class_name GhostOfKhan extends CharacterBody2D
 @onready var youWin = preload("res://Scene/youWin.tscn")
 @export var walkSFX : AudioStreamPlayer2D
 @export var sfx : AudioStreamPlayer2D
-@export var min_x : float = -700 # Left arena
-@export var max_x : float = 700 # Right arena
+
+@export_category("Arena Boundaries")
+@export var arena_left_x : float = -700.0 # Left arena
+@export var arena_right_x : float = 700.0 # Right arena
 var sfx_library = {
 	"slash": [
 		preload("res://Audio/SFX/Attack_SFX/Slash/slash1.mp3"),
@@ -23,13 +25,38 @@ var sfx_library = {
 var walking = preload("res://Audio/SFX/Movement SFX/horsewalking.mp3")
 @export var walkTime : Timer
 
+@export_category("Combat Settings")
+@export var player: Player
+@export var desired_hit_distance: float = 75.0
+@export var melee_timeout: float = 2.0
+@export var recovery_duration: float = 0.65
+@export var windup_speed: float = 1.5
+@export var slash_speed: float = 1.0
+@export var visible_margin: float = 140.0
+
+
+const WAIT_START_FRAME := 17
+const SWING_LEAD_TIME := 0.22
+const VISUAL_CONTACT_FRAME := 37
+
+
 const SPEED = 900 
 const JUMP_VELOCITY = -400.0
 var currentHealth: int
 var max_health: int
 var awaitingForControls = false
-var isAttacking = false
-signal Attacking
+enum State {
+	NEUTRAL,
+	ARROW_RAIN,
+	MELEE_APPROACH,
+	MELEE_WINDUP,
+	MELEE_HOLD,
+	MELEE_SLASH,
+	RECOVERY
+}
+var current_state: State = State.NEUTRAL
+var state_timer: float = 0.0
+
 var selfFlip
 var flipCountdown = 3
 var flipLocked = 0
@@ -38,13 +65,156 @@ var damage_tween: Tween
 #Hurtbox for the boss is really big so you can actually hit, make 3 modes where one is easy, one is normal, one is hard, for now its easy for easier understanding.
 func _ready() -> void:
 	youWin = preload("res://Scene/youWin.tscn")
+	
 	if awaitingForControls:
 		velocity.x =0
+		
 	Events.boss_hp_changed.emit(currentHealth, max_health)
+	
+	animSprite.frame_changed.connect(_on_khan_frame_changed)
+	
+	arrowNode.attack_finished.connect(_on_arrow_rain_finished)
+	
 	animSprite.play("Start")
+
+func rai_is_ahead() -> bool:
+	var facing := 1.0 if animSprite.flip_h else -1.0
+	var gap := player.global_position.x - global_position.x
+	return gap * facing > 0.0 and velocity.x * facing > 0.0
+
+func _on_khan_frame_changed() -> void:
+	if awaitingForControls or currentHealth <= 0:
+		return
+	if animSprite.animation != "Attack_Melee":
+		return
+	if current_state == State.MELEE_WINDUP:
+		if animSprite.frame >= WAIT_START_FRAME:
+			change_state(State.MELEE_HOLD)
+	elif current_state == State.MELEE_SLASH:
+		if animSprite.frame == VISUAL_CONTACT_FRAME:
+			# Keep the accelerated update from skipping the contact pose.
+			animSprite.speed_scale = 0.0
+			animSprite.set_deferred("speed_scale", slash_speed)
+			if rai_is_ahead():
+				animationPlayer.play("attack_melee")
+				animationPlayer.advance(0.0)
+			soundEffects("slash")
+	
+func change_state(new_state: State) -> void:
+	if current_state == new_state:
+		return
+	if current_state == State.ARROW_RAIN:
+		arrowNode._cancel_attack()
+	current_state = new_state
+	state_timer = 0
+	
+	var state_name: String = State.keys()[current_state].to_lower()
+	
+	Events.boss_state_changed.emit(state_name)
+	
+	print("Khan State: ", state_name)
+	
+	animSprite.speed_scale = 1.0
+	
+	match current_state:
+		
+		State.NEUTRAL:
+			resetAnim()
+			animSprite.play("Dash")
+		State.ARROW_RAIN:
+			animSprite.play("Attack")
+			arrowNode.start_attack()
+		State.MELEE_APPROACH:
+			animSprite.play("Dash")
+		State.MELEE_WINDUP:
+			animSprite.speed_scale = windup_speed
+			animSprite.play("Attack_Melee")
+			animSprite.set_frame_and_progress(0,0.0)
+		State.MELEE_HOLD:
+			animSprite.play("Attack_Wait")
+			animSprite.set_frame_and_progress(0,0.0)
+		State.MELEE_SLASH:
+			var wait_frame: int = animSprite.frame
+			var wait_progress: float = animSprite.frame_progress
+			
+			# Match frame 37 to the remaining travel time at commitment.
+			var start_frame := WAIT_START_FRAME + wait_frame + wait_progress
+			var gap := absf(player.global_position.x - global_position.x)
+			var seconds := (gap - desired_hit_distance) / closing_speed()
+			var lead := clampf(seconds, 1.0 / Engine.physics_ticks_per_second, SWING_LEAD_TIME)
+			var fps: float = animSprite.sprite_frames.get_animation_speed("Attack_Melee")
+			animSprite.speed_scale = (VISUAL_CONTACT_FRAME - start_frame) / (fps * lead)
+			animSprite.play("Attack_Melee")
+			
+			animSprite.set_frame_and_progress(WAIT_START_FRAME + wait_frame, wait_progress)
+			
+		State.RECOVERY:
+			resetAnim()
+			animSprite.play("Dash")
+
+func closing_speed() -> float:
+	return maxf(1.0, (velocity.x - player.velocity.x) * signf(velocity.x))
+
+func calculate_strike_distance() -> float:
+	return desired_hit_distance + closing_speed() * SWING_LEAD_TIME
+
+func is_khan_visible() -> bool:
+	var screen_position := get_global_transform_with_canvas().origin
+	var screen_width := get_viewport_rect().size.x
+	
+	return (
+		screen_position.x >= visible_margin and screen_position.x <= screen_width - visible_margin
+	)
+			
+func update_state(delta: float) -> void:
+	state_timer += delta
+	
+	match current_state:
+		
+		State.NEUTRAL:
+			pass
+
+		State.ARROW_RAIN:
+			pass
+			
+		State.MELEE_APPROACH:
+			if is_khan_visible():
+				change_state(State.MELEE_WINDUP)
+			elif state_timer >= 2.0:
+				change_state(State.RECOVERY)
+		State.MELEE_WINDUP:
+			if state_timer >= 1.0:
+				change_state(State.MELEE_HOLD)
+			
+		State.MELEE_HOLD:
+			var distance_x := (
+				player.global_position.x - global_position.x
+			)
+			
+			
+			if (
+				absf(distance_x) <= calculate_strike_distance()
+				and rai_is_ahead()
+				and is_khan_visible()
+			):
+				change_state(State.MELEE_SLASH)
+			elif state_timer >= melee_timeout:
+				change_state(State.RECOVERY)
+		State.MELEE_SLASH:
+			if not animSprite.is_playing() or state_timer >= 2.5:
+				change_state(State.RECOVERY)
+
+
+		State.RECOVERY:
+			if state_timer >= recovery_duration:
+				change_state(State.NEUTRAL)
+
+
 func _physics_process(delta: float) -> void:
-	if awaitingForControls:
-		velocity.x =0
+	if awaitingForControls or currentHealth <= 0:
+		velocity.x = 0
+		return
+	update_state(delta)
 		
 	
 	if flipLocked > 0:
@@ -53,12 +223,7 @@ func _physics_process(delta: float) -> void:
 		animSprite.flip_h = false
 	if velocity.x > 0:
 		animSprite.flip_h = true
-	if randf() < (1.0/300.0) && !awaitingForControls:
-		emitFlip()
-	if isAttacking && !awaitingForControls:
-		if randf() < (1.0/250.0):
-			emitFlip()
-	# Add the gravity.
+
 	if not is_on_floor():
 		velocity += get_gravity() * delta
 		
@@ -72,73 +237,56 @@ func _physics_process(delta: float) -> void:
 			walkTime.start(0.5)
 
 	move_and_slide()
+	# End the active hitbox on the pass, without cutting off the follow-through.
+	if animationPlayer.current_animation == &"attack_melee" and not rai_is_ahead():
+		animationPlayer.stop()
+		$MyHitbox/attackBox.disabled = true
 	
 	if not awaitingForControls:
-		if global_position.x <= min_x:
-			global_position.x = min_x
-			velocity.x = abs(velocity.x) if velocity.x != 0 else SPEED
-			trigger_wall_attack()
-		elif global_position.x >= max_x:
-			global_position.x = max_x
-			velocity.x = -abs(velocity.x) if velocity.x != 0 else -SPEED
-			trigger_wall_attack()
+		enforce_arena_bounds()
 			
 func trigger_wall_attack() -> void:
-	if flipLocked > 0 or isAttacking:
+	if flipLocked > 0:
+		return
+	if current_state != State.NEUTRAL:
 		return
 	flipLocked = 2.0
-	if getChance():
+	if randf() < 0.65:
 		choose_attack()
-	else:
-		animSprite.play("Dash")
+		
 func choose_attack() -> void:
-	var attacks: Array[Callable] = [
-		attack_arrow_rain,
-		attack_melee_slash,
+	var attacks: Array[State] = [
+		State.ARROW_RAIN,
+		State.MELEE_APPROACH
 		#Later attacks can be added here, make sure to follow thiis for future boss fights
 	]
-	attacks.pick_random().call()
+	change_state(attacks.pick_random())
 	
 #Add boss phases and also make the animation calling less repetitive and add a function to choose animation unless already added, also make phases unlocked more random attacks
 #Or allow for more harsher attacks.
 #Make the arrows more faster as the phases of the boss fight continue
 #also make it so that there is a arrows flying up animation to have a reaction timer before the barrage swarms in; A telegraph or indicator.
 #Put telegraphs for every attack so its seeable instead of too harsh
-func attack_arrow_rain() -> void:
-	isAttacking = true
-	animSprite.play("Attack")
-	arrowNode.start_attack()
-	await arrowNode.attack_finished
-	_finish_attack()	
 
-func attack_melee_slash() -> void:
-	#For this attack, i have an attack_melee and attack_wait, so make it so that when the ghost of khan gets close to the player, then it resumes the animation.
-	isAttacking = true
-	animSprite.play("Attack_Melee")
-	await get_tree().create_timer(1.5).timeout
-	soundEffects("slash")
-	animationPlayer.play("attack_melee")
-	await animationPlayer.animation_finished
-	_finish_attack()
-	
+func _on_arrow_rain_finished() -> void:
+	if current_state == State.ARROW_RAIN and currentHealth > 0:
+		change_state(State.NEUTRAL)
+		
+func interrupt_arrow_rain() -> void:
+	if current_state != State.ARROW_RAIN:
+		return
+	if currentHealth <= 0:
+		arrowNode._cancel_attack()
+		return
+	change_state(State.NEUTRAL)
 #Add an  attack that spawns in armies troopers of himself, then make it so that the army troopers, if they take damager, inflicts damage upon the ghost of khan too
 #Also add in a 1v1 ghost of khan and a transition into phase two, of him getting onto his horse for phase 2 to 3
 #Phase 4 is then his horse riding off, you mount onto it, then ghost of khan becomes big and you have to fight him with mutliple attacks upon you while you fight the armies and him
 #then he is downed, finish him type sh
 	
-func _finish_attack() -> void:
-	isAttacking = false
-	resetAnim()
-	animSprite.play("Dash")
+
 	
-func emitFlip(prority = false) -> void:
-	if flipLocked <= 0:
-		velocity.x = -velocity.x
-		if prority:
-			trigger_wall_attack()
-		
-		
-		
+
 
 func set_health(amount : int):
 	max_health = amount
@@ -147,14 +295,17 @@ func set_health(amount : int):
 func take_damage(amount : float):
 	if currentHealth <= 0 or awaitingForControls:
 		return
+		
 	currentHealth = maxi(0,currentHealth - roundi(amount))
 	
 	Events.boss_hp_changed.emit(currentHealth,max_health)
 	
 	if currentHealth <= 0:
+		interrupt_arrow_rain()
 		Events.fight_ended.emit(true)
 		get_tree().call_deferred("change_scene_to_packed", youWin)
 		return
+		
 	damage_flash()
 	
 func damage_flash() -> void:
@@ -198,11 +349,18 @@ func soundEffects(action : String, soundList = "", db : float = 0) -> void:
 	pass
 
 
-func getChance() -> bool:
-	if !isAttacking:
-		return randf() < (1.0/2.0)
-	return false
-		
 func resetAnim() ->void:
 	animationPlayer.play("RESET")
 	
+func enforce_arena_bounds() -> void:
+	global_position.x = clampf(global_position.x, arena_left_x, arena_right_x)
+	
+	if global_position.x <= arena_left_x and velocity.x <= 0:
+		velocity.x = SPEED
+		animSprite.flip_h = true
+		trigger_wall_attack()
+	elif global_position.x >= arena_right_x and velocity.x >= 0:
+		velocity.x = -SPEED
+		animSprite.flip_h = false
+		trigger_wall_attack()
+		

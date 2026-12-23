@@ -7,6 +7,7 @@ class_name Player extends CharacterBody2D
 @onready var myHurtBox = $MyHurtBox
 @onready var hurtArea = $MyHurtBox/hurtArea
 
+
 @export_category("Dash Variables")
 @export var impVelocity : float
 @export var dashTime = .3
@@ -25,6 +26,11 @@ class_name Player extends CharacterBody2D
 
 @export_category("Sound Variables")
 @export var sfx : AudioStreamPlayer2D
+
+@export_category("Arena Boundaries")
+@export var arena_left_x: float = -470.0
+@export var arena_right_x: float = 470.0
+
 #@onready var straightPunch = preload("res://FrameDataSystemV1/Rai/straight_punch.tscn")
 #@export var hitbox_shape : CollisionShape2D
 #@export var stats : Stats
@@ -124,6 +130,7 @@ func _physics_process(delta: float) -> void:
 	else:	
 		velocity.x = move_toward(velocity.x, 0, SPEED)
 	move_and_slide()
+	enforce_area_bounds()
 	
 	# Add the gravity.
 	if not is_on_floor():
@@ -398,3 +405,8 @@ func awaitControls(yes : bool):
 			
 func resetAnim() -> void:
 	animationPlayer.play("RESET")
+	
+func enforce_area_bounds() -> void:
+	global_position.x = clampf(
+		global_position.x, arena_left_x, arena_right_x
+	)

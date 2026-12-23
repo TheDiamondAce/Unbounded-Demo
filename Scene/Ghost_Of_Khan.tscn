@@ -94,9 +94,13 @@ border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
 border_color = Color(0.8980392, 0.8980392, 0.8980392, 1)
+expand_margin_left = 2.0
+expand_margin_top = 2.0
+expand_margin_right = 2.0
+expand_margin_bottom = 2.0
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_4d6df"]
-bg_color = Color(0.12930286, 0.36054534, 0.6, 1)
+bg_color = Color(0.1422063, 0.46715647, 0.875, 1)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_qsdx8"]
 bg_color = Color(0.101960786, 0.101960786, 0.12156863, 1)
@@ -105,6 +109,10 @@ border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
 border_color = Color(0.8980392, 0.8980392, 0.8980392, 1)
+expand_margin_left = 2.0
+expand_margin_top = 2.0
+expand_margin_right = 2.0
+expand_margin_bottom = 2.0
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_epc71"]
 bg_color = Color(0.7529412, 0.22352941, 0.16862746, 1)
@@ -291,12 +299,12 @@ texture = ExtResource("2_vkxmr")
 [node name="ArrowNode" type="Node2D" parent="." unique_id=84282985 node_paths=PackedStringArray("ghost_of_khan") groups=["GhostOfKhan"]]
 script = ExtResource("4_y7qrv")
 arrow_scene = ExtResource("6_q3fs2")
-amountOfArrows = 25
 ghost_of_khan = NodePath("../GhostOfKhan")
 
-[node name="GhostOfKhan" parent="." unique_id=1445261466 node_paths=PackedStringArray("arrowNode") groups=["GhostOfKhan"] instance=ExtResource("5_pvrid")]
+[node name="GhostOfKhan" parent="." unique_id=1445261466 node_paths=PackedStringArray("arrowNode", "player") groups=["GhostOfKhan"] instance=ExtResource("5_pvrid")]
 position = Vector2(308, 390)
 arrowNode = NodePath("../ArrowNode")
+player = NodePath("../Rai")
 
 [node name="StaticBody2D2" type="StaticBody2D" parent="." unique_id=622263051]
 collision_layer = 33

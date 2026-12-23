@@ -483,7 +483,7 @@ animations = [{
 }],
 "loop": 1,
 "name": &"Attack",
-"speed": 40.0
+"speed": 24.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -693,7 +693,7 @@ animations = [{
 "duration": 1.0,
 "texture": ExtResource("157_ieih4")
 }],
-"loop": 1,
+"loop": 0,
 "name": &"Attack_Melee",
 "speed": 24.0
 }, {
@@ -1236,6 +1236,7 @@ script = ExtResource("1_2pd2m")
 walkSFX = NodePath("WalkSFX")
 sfx = NodePath("SFX")
 walkTime = NodePath("Timer")
+desired_hit_distance = 200.0
 
 [node name="ground" type="CollisionShape2D" parent="." unique_id=2028082872]
 position = Vector2(-10, 362)
@@ -1243,7 +1244,8 @@ shape = SubResource("RectangleShape2D_r6vt7")
 
 [node name="KhanAnimations" type="AnimatedSprite2D" parent="." unique_id=1230928129]
 sprite_frames = SubResource("SpriteFrames_bu034")
-animation = &"Attack_Wait"
+animation = &"Attack"
+frame_progress = 0.6146821
 
 [node name="MyHurtBox" type="Area2D" parent="." unique_id=49912006 groups=["GhostOfKhan"]]
 script = ExtResource("143_nkanr")
