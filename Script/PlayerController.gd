@@ -9,9 +9,18 @@ class_name Player extends CharacterBody2D
 
 
 @export_category("Dash Variables")
+var is_backdashing: bool = false
+@export var fox_buffer_duration: float = 0.16
+@export var air_momentum_retention: float = 0.65
+@export var air_decelration: float = 1800.0
+
+var fox_buffer_timer: float = 0
+
+@export var invincibility_duration: float = 0.16
 @export var impVelocity : float
 @export var dashTime = .3
 @export var cooldownDuration : float
+var invincibility_timer: float = 0.0
 
 @export_category("Stats Variables")
 
@@ -23,6 +32,15 @@ class_name Player extends CharacterBody2D
 @export var attackArea : Area2D
 @export var maxComboLength : int
 @export var hurtBoxLayer : Area2D
+
+@export_category("Attack Timing")
+@export var punch_duration: float = 0.18
+@export var hook_duration: float = 0.28
+@export var kick_duration: float = 0.32
+
+var attack_timer: float = 0.0
+
+	
 
 @export_category("Sound Variables")
 @export var sfx : AudioStreamPlayer2D
@@ -54,9 +72,24 @@ var direction
 var direction_offset = 7
 var currentHealth: int
 var max_health: int
-var isInCombo
-var comboList = ["CorkScrew"]
-var currentCombo
+var comboList: Array[Dictionary] = [
+	{
+		"name": "corkscrew",
+		"inputs": ["left", "right", "left", "right"],
+		"airborne": true,
+		"duration": 0.5,
+		"play_sprite": false
+	},
+	{
+		"name": "corkscrew",
+		"inputs": ["right", "left", "right", "left"],
+		"airborne": true,
+		"duration": 0.5,
+		"play_sprite": false	
+	}
+]
+var currentCombo: Dictionary = {}
+var isInCombo: bool = false	
 var awaitingForControls = false
 var sfxPlaying = false	
 var sfx_library = { 
@@ -86,14 +119,13 @@ func _ready() -> void:
 	Events.player_hp_changed.emit(currentHealth, max_health)
 	
 func _physics_process(delta: float) -> void:
-	if animationPlayer.current_animation != "RESET" && !isAttacking:
-		animationPlayer.play("RESET")
-	if currentCombo == "Corkscrew":
-		velocity = Vector2.ZERO
-	"""print(velocity.x)
-	print(direction)
-	print("On Floor?: " + str(is_on_floor()))
-	print("Dashing?: " + str(isdashing))"""
+	invincibility_timer = maxf(invincibility_timer-delta, 0.0)
+	if isAttacking:
+		attack_timer -= delta
+		if attack_timer <= 0.0:
+			finish_attack()
+			
+
 	
 	combo_excecute()
 	input()
@@ -109,10 +141,6 @@ func _physics_process(delta: float) -> void:
 	if direction == 1:
 		direction_offset = direction*7
 			
-	if isAttacking:
-		await get_tree().create_timer(.2).timeout
-		isAttacking = false
-	
 	#TEMP TEMP TEMP REMOVE LATER
 	if Input.is_action_just_pressed("restart"):
 		get_tree().change_scene_to_file("res://Scene/Ghost_Of_Khan.tscn")
@@ -123,34 +151,54 @@ func _physics_process(delta: float) -> void:
 	
 	direction = Input.get_axis("left", "right")
 		
-	if direction && !isdashing && !isDodging:
-			velocity.x = direction * SPEED
-			animSprite.flip_h =direction<0
+	if isdashing:
+		velocity.x = flipped *impVelocity
 		
-	else:	
+	elif isAttacking and is_on_floor():
+		velocity.x = 0.0
+		
+	elif fox_buffer_timer > 0.0 and not is_on_floor():
+		fox_buffer_timer = maxf(fox_buffer_timer - delta, 0.0)
+		
+		var target_speed: float = direction * SPEED
+		
+		velocity.x = move_toward(
+			velocity.x,
+			target_speed,
+			air_decelration * delta
+		)
+	elif direction and not isDodging:
+		velocity.x = direction * SPEED
+		animSprite.flip_h = direction < 0
+	else:
 		velocity.x = move_toward(velocity.x, 0, SPEED)
+		
 	move_and_slide()
 	enforce_area_bounds()
 	
 	# Add the gravity.
 	if not is_on_floor():
-		velocity += get_gravity() * delta
+		if fox_buffer_timer > 0.0:
+			velocity += get_gravity() * delta * 0.25
+		else:
+			velocity += get_gravity() * delta
 		isInAir = true	
-	if is_on_floor():
+	else:
 		canAirDash = true
+		isInAir = false
+		fox_buffer_timer = 0.0
 		
 	if cooldown > 0:
 		cooldown -=delta	
 	
 	# Handle jump.
-	if Input.is_action_just_pressed("jump") and is_on_floor():
+	if Input.is_action_just_pressed("jump") and is_on_floor() and not isAttacking and not isdashing:
 		velocity.y = JUMP_VELOCITY
 	if !isdashing and direction !=0:
 		flipped = sign(direction)
-	if Input.is_action_just_pressed("dash") and cooldown <= 0 and canAirDash:
+	if Input.is_action_just_pressed("dash") and cooldown <= 0 and canAirDash and not isAttacking:
 		start_dash()
-		if !is_on_floor() && canAirDash:
-			start_dash()
+		if !is_on_floor():
 			canAirDash = false
 	if isdashing:
 		dash_duration -= delta
@@ -158,63 +206,117 @@ func _physics_process(delta: float) -> void:
 		velocity.y = 0
 		
 	if dash_duration <0 && isdashing == true:
-		hurtBoxLayer.monitorable = true
 		end_dash()
 		
 		
 
 		
 func start_dash() -> void:
-	animationPlayer.play("dash")
-	isdashing = true
+	var dash_input := Input.get_axis("left", "right")
+	var facing := -1 if animSprite.flip_h else 1
+	
+	is_backdashing = dash_input == 0 and is_on_floor()
+	
+	if is_backdashing:
+		flipped = -facing
+		animSprite.play("hop")
+		animationPlayer.play("hop")
+	else:
+		flipped = signf(dash_input) if dash_input != 0 else facing
+		animSprite.flip_h = flipped < 0
+		
+		animSprite.play("dash")
+		animationPlayer.play("dash")
+	isdashing =true
 	dash_duration = dashTime
 	cooldown = cooldownDuration
+		
+	invincibility_timer = invincibility_duration
+	velocity.y = 0
 	
-	#makes it more flat, instead of making dash have an arc when jumping.
-	velocity.y = min(velocity.y,0)
+	
+func is_invincible() -> bool:
+	return invincibility_timer > 0
+	
 
 	
 func end_dash() -> void:
 	isdashing = false
+	is_backdashing = false
+	
+	if is_on_floor():
+		velocity.x = Input.get_axis("left", "right") * SPEED
+		fox_buffer_timer= 0.0
+	else:
+		velocity.x *= air_momentum_retention
+		fox_buffer_timer = fox_buffer_duration
+		
 	resetAnim()
+	
+func start_attack(attack_name: StringName, duration: float, play_sprite: bool = true) -> void:
+	if isAttacking or isdashing:
+		return
+	isAttacking = true
+	attack_timer = duration
+	
+	if is_on_floor():
+		velocity.x = 0.0
+		
+	hurtBoxLayer.changeLayer(5,5)
+	animSprite.z_index = 1
+	
+	animationPlayer.play(attack_name)
+	
+	if play_sprite:
+		animSprite.play(attack_name)
+		
+func finish_attack() -> void:
+	isAttacking = false
+	attack_timer  = 0.0
+	
+	isInCombo = false
+	currentCombo = {}
+	resetAnim()
+	animationPlayer.advance(0.0)
+	
+	
+	
+	
 
 	# Get the input direction and handle the movement/deceleration.
 	# As good practice, you should replace UI actions with custom gameplay actions.
 
 func animation() -> void:
-	if currentCombo == "Corkscrew":
-		animationPlayer.play("corkscrew")
-		isAttacking = true	
-		await animationPlayer.animation_finished
-		isAttacking = false
-		currentCombo = ""
+	if isdashing or isAttacking:
+		return
+	if isInCombo and not currentCombo.is_empty():
+		start_attack(currentCombo["name"], currentCombo["duration"], currentCombo["play_sprite"])
+		return
+	if Input.is_action_just_pressed("attack") and is_on_floor():
+		if Input.is_action_pressed("weave"):
+			start_attack("kick", kick_duration)
+		elif Input.is_action_pressed("duck"):
+			start_attack("hook", hook_duration)
+		else:
+			start_attack("punch", punch_duration)
+		return
+			
+			
 	if !isInCombo:
 	
 			
-		if velocity.x !=0 && is_on_floor() && !isdashing:
+		if Input.get_axis("left", "right") != 0 and is_on_floor() and not isDodging:
 			animSprite.play("walk")
 		else: 
 			animationPlayer.play("idle")
 			hurtBoxLayer.changeLayer(5,5)
 			animSprite.z_index = 1
-		#attack animation
-		if Input.is_action_just_pressed("attack") and is_on_floor():
-			isAttacking = true
-			animationPlayer.play("punch")
-			animSprite.play("punch")
-			hurtBoxLayer.changeLayer(5,5)
 			
 
 		#duck animations
 		if Input.is_action_pressed("duck"):
 			animationPlayer.play("duck")
-			if Input.is_action_just_pressed("attack") and is_on_floor():
-				isAttacking = true
-				animSprite.play("hook")
-				animationPlayer.play("hook")
-				hurtBoxLayer.changeLayer(5,5)
-				animSprite.z_index =1
-			else: if Input.is_action_pressed("dodge_left") and !isAttacking:
+			if Input.is_action_pressed("dodge_left") and !isAttacking:
 				animSprite.play("duck_left")
 				hurtBoxLayer.changeLayer(4,4)
 				animSprite.z_index =0
@@ -232,13 +334,7 @@ func animation() -> void:
 		if Input.is_action_pressed("weave"):
 			animationPlayer.play("weave")
 			isWeaving = true	
-			if Input.is_action_just_pressed("attack") and is_on_floor():
-				isAttacking = true
-				animSprite.play("kick")
-				animationPlayer.play("kick")
-				hurtBoxLayer.changeLayer(5,5)
-				animSprite.z_index = 1
-			else: if Input.is_action_pressed("dodge_left") and !isAttacking:
+			if Input.is_action_pressed("dodge_left") and !isAttacking:
 				animSprite.play("weave_left")
 				hurtBoxLayer.changeLayer(4,4)
 				animSprite.z_index = 0
@@ -257,18 +353,13 @@ func animation() -> void:
 		else: if !Input.is_action_pressed("weave") || !Input.is_action_pressed("duck"):
 			isDodging = false
 		
-		#CODE IT IN LATER SO THAT IF YOUR WEAVING OR DODGING AND YOU PRESS DASH, IT WILL HAVE THE HOP ANIMATION OR DASH ANIMATION RESPECTIVELY, ELSE FOLLOW THIS CODE. MAKE IT GO THE DIRECTION THE WEAVE IS LEANING OR DUCK IS TOWARDS.
-		if isdashing and animSprite.flip_h == true and velocity.x > 0 or isdashing and animSprite.flip_h ==false and velocity.x <0 and !isWeaving and !isDucking:
-			animSprite.play("hop")	
-			animationPlayer.play("hop")
-			hurtBoxLayer.monitorable = false
-		
-		else: if isdashing and animSprite.flip_h == true and velocity.x < 0 or isdashing and animSprite.flip_h ==false and velocity.x > 0:
-			animSprite.play("dash")	
-			animationPlayer.play("dash")
-			hurtBoxLayer.monitorable = false
 		# idle animations
-		else: if !Input.is_anything_pressed() and is_on_floor() && !isdashing && velocity.x == 0:
+		if (
+			Input.get_axis("left", "right") == 0
+			and is_on_floor()
+			and not isAttacking
+			and not isDodging
+		):
 			animSprite.play("idle")
 			animationPlayer.play("idle")
 		
@@ -305,6 +396,10 @@ func set_health(amount : float):
 func take_damage(amount: float):
 	if currentHealth <= 0:
 		return
+	if is_invincible():
+		print("Dodged!")
+		return
+	
 	currentHealth = maxi(0,currentHealth-roundi(amount))
 	
 	Events.player_hp_changed.emit(currentHealth, max_health)
@@ -360,21 +455,24 @@ func start_combo_timer():
 	comboTimer = comboDuration	
 
 func check_combos() -> void:
-	if inputSequence == ["left", "right", "left", "right"] and !is_on_floor() or inputSequence == ["right", "left", "right", "left"] and !is_on_floor():
-		isInCombo = true
-		currentCombo = "Corkscrew"
-		print(animationPlayer.current_animation)
-		print("CORKSCREWIN")
-		await get_tree().create_timer(0.5)
-		print(animationPlayer.current_animation)
-		comboTimer = 0
-		inputSequence = []
-		isInCombo = false
-	else: if inputSequence.size() == maxComboLength:
-		inputSequence = []
-	
-	pass
-
+	if isAttacking or isdashing:
+		return
+	for combo in comboList:
+		var airborne: bool = combo["airborne"]
+		
+		if airborne == is_on_floor():
+			continue
+		var required_inputs: Array = combo["inputs"]
+		
+		if inputSequence == required_inputs:
+			currentCombo = combo
+			isInCombo = true
+			
+			comboTimer = 0.0
+			inputSequence.clear()
+			return
+	if inputSequence.size() >= maxComboLength:
+		inputSequence.clear()
 func combo_excecute() -> void:
 	pass
 	

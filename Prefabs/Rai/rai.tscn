@@ -286,7 +286,7 @@ tracks/0/keys = {
 "times": PackedFloat32Array(0),
 "transitions": PackedFloat32Array(1),
 "update": 0,
-"values": [Vector2(13.1965, 76.4256)]
+"values": [Vector2(22, 62)]
 }
 tracks/1/type = "value"
 tracks/1/imported = false
@@ -295,10 +295,10 @@ tracks/1/path = NodePath("MyHurtBox/hurtArea:position")
 tracks/1/interp = 1
 tracks/1/loop_wrap = true
 tracks/1/keys = {
-"times": PackedFloat32Array(0),
+"times": PackedFloat32Array(0.033333335),
 "transitions": PackedFloat32Array(1),
 "update": 0,
-"values": [Vector2(-2.08283, 16.7974)]
+"values": [Vector2(0, 10)]
 }
 tracks/2/type = "value"
 tracks/2/imported = false
@@ -310,7 +310,7 @@ tracks/2/keys = {
 "times": PackedFloat32Array(0),
 "transitions": PackedFloat32Array(1),
 "update": 0,
-"values": [0.837758]
+"values": [0.5235987755982988]
 }
 tracks/3/type = "value"
 tracks/3/imported = false
@@ -556,7 +556,7 @@ tracks/0/keys = {
 "times": PackedFloat32Array(0),
 "transitions": PackedFloat32Array(1),
 "update": 0,
-"values": [Vector2(17.6849, 71.7837)]
+"values": [Vector2(22, 65)]
 }
 tracks/1/type = "value"
 tracks/1/imported = false
@@ -568,7 +568,7 @@ tracks/1/keys = {
 "times": PackedFloat32Array(0),
 "transitions": PackedFloat32Array(1),
 "update": 0,
-"values": [Vector2(-4.51108, 9.46955)]
+"values": [Vector2(0, 8)]
 }
 tracks/2/type = "value"
 tracks/2/imported = false
@@ -580,7 +580,7 @@ tracks/2/keys = {
 "times": PackedFloat32Array(0),
 "transitions": PackedFloat32Array(1),
 "update": 0,
-"values": [2.79253]
+"values": [-0.2617993877991494]
 }
 tracks/3/type = "value"
 tracks/3/imported = false
@@ -1011,7 +1011,7 @@ sfx = NodePath("SFX")
 position = Vector2(0, 46)
 scale = Vector2(0.2, 0.2)
 sprite_frames = ExtResource("2_p1qhu")
-animation = &"falling"
+animation = &"dash"
 offset = Vector2(-4.99975, -185)
 
 [node name="MyHitbox" type="Area2D" parent="Rai_Animation" unique_id=184283379 groups=["PlayerAttack"]]

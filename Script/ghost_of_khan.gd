@@ -3,6 +3,8 @@ class_name GhostOfKhan extends CharacterBody2D
 @onready var animSprite = $KhanAnimations
 @onready var animationPlayer = $KhanAnimation
 
+@onready var melee_hitbox: MyHitbox = $MyHitbox
+
 @export_category("Attack Systems")
 @export var arrowNode: ArrowRain
 
@@ -34,6 +36,20 @@ var walking = preload("res://Audio/SFX/Movement SFX/horsewalking.mp3")
 @export var slash_speed: float = 1.0
 @export var visible_margin: float = 140.0
 
+@export_category("Stagger Settings")
+
+@export_range(1,5) var staggers_required: int = 2
+@export var downed_duration: float = 3.0
+@export var downed_damage_multiplier: float = 2.0
+
+var downed_color: Color = Color("FFB347")
+
+var stagger_count: int = 0
+var dodge_registered: bool = false
+var downed_pending: bool = false
+var recovery_direction: float = -1.0
+
+
 
 const WAIT_START_FRAME := 17
 const SWING_LEAD_TIME := 0.22
@@ -52,7 +68,8 @@ enum State {
 	MELEE_WINDUP,
 	MELEE_HOLD,
 	MELEE_SLASH,
-	RECOVERY
+	RECOVERY,
+	DOWNED
 }
 var current_state: State = State.NEUTRAL
 var state_timer: float = 0.0
@@ -64,6 +81,7 @@ var damage_tween: Tween
 
 #Hurtbox for the boss is really big so you can actually hit, make 3 modes where one is easy, one is normal, one is hard, for now its easy for easier understanding.
 func _ready() -> void:
+	melee_hitbox.attack_dodged.connect(_on_attack_dodged)
 	youWin = preload("res://Scene/youWin.tscn")
 	
 	if awaitingForControls:
@@ -77,6 +95,9 @@ func _ready() -> void:
 	
 	animSprite.play("Start")
 
+func _on_attack_dodged(defender: Node) -> void:
+	if defender == player:
+		register_successful_dodge()
 func rai_is_ahead() -> bool:
 	var facing := 1.0 if animSprite.flip_h else -1.0
 	var gap := player.global_position.x - global_position.x
@@ -134,6 +155,7 @@ func change_state(new_state: State) -> void:
 			animSprite.play("Attack_Wait")
 			animSprite.set_frame_and_progress(0,0.0)
 		State.MELEE_SLASH:
+			dodge_registered = false
 			var wait_frame: int = animSprite.frame
 			var wait_progress: float = animSprite.frame_progress
 			
@@ -151,6 +173,22 @@ func change_state(new_state: State) -> void:
 		State.RECOVERY:
 			resetAnim()
 			animSprite.play("Dash")
+			
+		State.DOWNED:
+			recovery_direction = signf(velocity.x)
+			
+			if recovery_direction == 0:
+				recovery_direction = -1.0
+				
+			velocity.x = 0
+			
+			animationPlayer.stop()
+			$MyHitbox/attackBox.disabled = true
+			walkSFX.stop()
+			
+			animSprite.play("Hurt")
+			animSprite.self_modulate = downed_color
+
 
 func closing_speed() -> float:
 	return maxf(1.0, (velocity.x - player.velocity.x) * signf(velocity.x))
@@ -165,7 +203,21 @@ func is_khan_visible() -> bool:
 	return (
 		screen_position.x >= visible_margin and screen_position.x <= screen_width - visible_margin
 	)
-			
+func register_successful_dodge() -> void:
+	if current_state != State.MELEE_SLASH:
+		return
+	if dodge_registered:
+		return
+		
+	dodge_registered = true
+	stagger_count +=1
+	
+	print("Succesful dodge! Stagger: ", stagger_count, "/", staggers_required)
+	
+	if stagger_count >= staggers_required:
+		stagger_count = 0
+		downed_pending = true
+		
 func update_state(delta: float) -> void:
 	state_timer += delta
 	
@@ -208,13 +260,30 @@ func update_state(delta: float) -> void:
 		State.RECOVERY:
 			if state_timer >= recovery_duration:
 				change_state(State.NEUTRAL)
-
-
+				
+		State.DOWNED:
+			velocity.x = 0
+			
+			if state_timer >= downed_duration:
+				animSprite.self_modulate = Color.WHITE
+				
+				velocity.x = recovery_direction * SPEED
+				
+				flipLocked = 0.5
+				
+				change_state(State.NEUTRAL)
 func _physics_process(delta: float) -> void:
 	if awaitingForControls or currentHealth <= 0:
 		velocity.x = 0
 		return
+	if downed_pending:
+		downed_pending = false
+		change_state(State.DOWNED)
+		
 	update_state(delta)
+	
+	if current_state == State.DOWNED:
+		return
 		
 	
 	if flipLocked > 0:
@@ -296,6 +365,9 @@ func take_damage(amount : float):
 	if currentHealth <= 0 or awaitingForControls:
 		return
 		
+	if current_state == State.DOWNED:
+		amount *= downed_damage_multiplier
+		
 	currentHealth = maxi(0,currentHealth - roundi(amount))
 	
 	Events.boss_hp_changed.emit(currentHealth,max_health)
@@ -317,14 +389,22 @@ func damage_flash() -> void:
 	
 	damage_tween.tween_property(animSprite, "modulate", Color.WHITE, 0.12)
 	
-func awaitControls(yes : bool):
+func awaitControls(yes : bool) -> void:
+	awaitingForControls = yes
+	
+	if current_state == State.DOWNED:
+		if yes:
+			animSprite.pause()
+		else:
+			animSprite.play()
+		return
+	
 	if yes:
-		awaitingForControls = true	
-		animSprite.play("Start")
-	if !yes:
-		awaitingForControls =false
+		velocity.x = 0
+	else:
 		animSprite.play("Dash")
 		velocity.x = -SPEED
+
 		
 
 

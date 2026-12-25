@@ -1,6 +1,8 @@
 class_name MyHitbox
 extends Area2D 
 
+signal attack_dodged(defender: Node)
+
 @export_range (0,32,1) var collisionLayer: int = 0
 @export_range(0,32,1) var collisionMask : int = 0
 

@@ -28,9 +28,13 @@ func _on_area_entered(hitbox: Area2D) -> void:
 	if hitbox.collision_layer != self.collision_layer:
 		return
 
-	if hitbox is MyHitbox || hitbox.collision_mask == self.collisionMask:
+	if hitbox is MyHitbox:
+		if owner.has_method("is_invincible") and owner.is_invincible():
+			hitbox.attack_dodged.emit(owner)
+			return
 		if owner.has_method("take_damage"):
 			owner.take_damage(hitbox.damage)
+			
 		
 func changeLayer(CollisionLayer : int, CollisionMask : int) -> void:
 	set_collision_layer_value(collisionLayer, false)
